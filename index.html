@@ -298,15 +298,34 @@ async function loadWeather(){
    Math.round(day.temperature_2m_max[0])+"℃ / "+
    Math.round(day.temperature_2m_min[0])+"℃";
 
-  $("days").innerHTML=day.time.map((date,i)=>{
-   const weekday=new Date(date+"T12:00:00+09:00")
-    .toLocaleDateString("ja-JP",{weekday:"short"});
-   return `<div class="metric">
-    <span class="muted">${date.slice(5)}（${weekday}）</span>
-    <b style="font-size:17px">${weatherName(day.weather_code[i])}</b>
-    <span>${Math.round(day.temperature_2m_max[i])}° / ${Math.round(day.temperature_2m_min[i])}℃</span>
-    <div class="muted">降水確率 ${day.precipitation_probability_max[i]??"--"}%</div>
-   </div>`;
+
+$("days").innerHTML=day.time.map((date,i)=>{
+ const weekday=new Date(date+"T12:00:00+09:00")
+  .toLocaleDateString("ja-JP",{weekday:"short"});
+
+ const today=i===0?"今日":weekday;
+
+ return `<div class="metric" style="padding:15px">
+  <div style="font-size:16px;font-weight:700;margin-bottom:10px">
+   ${today}
+  </div>
+  <div style="font-size:14px;color:#34536e;margin-bottom:12px">
+   ${weatherName(day.weather_code[i])}
+  </div>
+  <div style="font-size:13px;color:#637487">最高気温</div>
+  <div style="font-size:23px;font-weight:700">
+   ${Math.round(day.temperature_2m_max[i])}℃
+  </div>
+  <div style="font-size:13px;color:#637487;margin-top:5px">最低気温</div>
+  <div style="font-size:18px;font-weight:600">
+   ${Math.round(day.temperature_2m_min[i])}℃
+  </div>
+  <div style="font-size:12px;color:#637487;margin-top:10px">
+   降水確率 ${day.precipitation_probability_max[i]??"--"}%
+  </div>
+ </div>`;
+}).join("");
+
   }).join("");
 
   $("forecastStatus").className="status";
