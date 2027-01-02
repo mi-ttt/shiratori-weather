@@ -80,20 +80,13 @@ function draw(canvasId,items,key,unit){
  ctx.fillStyle="#637487";ctx.fillText(a[0].label,36,h-6);ctx.fillText(a[a.length-1].label,Math.max(36,w-52),h-6)
 }
 async function loadJma(){
- const status=$("jmaStatus");status.className="status";status.textContent="気象庁の観測データを取得しています…";
+ const status=$("jmaStatus");status.className="status";status.textContent="気象庁の観測データを読み込んでいます…";
  try{
-  const tr=await fetch("https://www.jma.go.jp/bosai/amedas/data/latest_time.txt",{cache:"no-store"});
-  if(!tr.ok)throw Error("最新観測時刻を取得できません");
-  const latest=(await tr.text()).trim(),dt=new Date(latest);
-  if(!Number.isFinite(dt.getTime()))throw Error("観測時刻の形式を確認できません");
-  const ymd=latest.slice(0,10).replaceAll("-","");
-  // アメダスの観測ファイルは3時間単位のファイル名（00,03,06...）で提供される。
-  const hour=String(Math.floor(Number(latest.slice(11,13))/3)*3).padStart(2,"0");
-  const url=`https://www.jma.go.jp/bosai/amedas/data/point/${STATION}/${ymd}_${hour}.json`;
-  const r=await fetch(url,{cache:"no-store"});
-  if(!r.ok)throw Error(`長滝の観測ファイルを取得できません（HTTP ${r.status}）`);
-  const data=await r.json(),keys=Object.keys(data).filter(k=>k.length===12).sort(),items=keys.map(t=>({t,d:data[t]}));
-  const key=keys[keys.length-1],d=data[key];if(!d)throw Error("最新の観測値がありません");
+  // GitHub Actionsが取得して同じサイト内に保存したJSONを読む（ブラウザから気象庁へ直接アクセスしない）
+  const r=await fetch("./data/amedas.json?ts="+Date.now(),{cache:"no-store"});
+  if(!r.ok)throw Error("保存済み観測データを取得できません（HTTP "+r.status+"）。GitHub Actionsの実行状況を確認してください");
+  const data=await r.json(),keys=Object.keys(data).filter(k=>/^\d{12}$/.test(k)).sort(),items=keys.map(t=>({t,d:data[t]}));
+  const key=keys[keys.length-1],d=data[key];if(!d)throw Error("保存済みの観測値がありません");
   $("temp").textContent=val(d.temp,"℃");$("rain1h").textContent=val(d.precipitation1h," mm");
   $("snowDepth").textContent=val(d.snow," cm");$("snow6h").textContent=val(d.snow6h," cm");
   $("humidity").textContent=val(d.humidity," %");$("wind").textContent=val(d.wind," m/s");
@@ -101,8 +94,9 @@ async function loadJma(){
   $("obsTime").textContent="観測時刻："+key.slice(0,4)+"/"+key.slice(4,6)+"/"+key.slice(6,8)+" "+fmtTime(key);
   const t=Array.isArray(d.temp)?d.temp[0]:null,rain=Array.isArray(d.precipitation1h)?d.precipitation1h[0]:null;
   $("weather").textContent=rain>0?(t<=1?"降水あり（雪の可能性）":"降水あり"):"降水なし";
-  status.textContent="取得成功：気象庁アメダス長滝";draw("tempChart",items,"temp","℃");draw("rainChart",items,"precipitation1h","mm");
- }catch(e){status.className="status error";status.textContent="実測データを取得できません："+e.message+"（ブラウザのCORS制限などの可能性があります。予報値で代用はしません）"}
+  status.textContent="取得成功：気象庁アメダス長滝（保存データ）";
+  draw("tempChart",items,"temp","℃");draw("rainChart",items,"precipitation1h","mm");
+ }catch(e){status.className="status error";status.textContent="実測データを読み込めません："+e.message+"。予報値で代用はしません。"}
 }
 function weatherName(c){if([71,73,75,77,85,86].includes(c))return"雪";if([61,63,65,66,67,80,81,82].includes(c))return"雨";if([45,48].includes(c))return"霧";if(c===0)return"晴れ";if([1,2].includes(c))return"晴れ時々くもり";if(c===3)return"くもり";if([51,53,55].includes(c))return"霧雨";if([95,96,99].includes(c))return"雷雨";return"天気情報"}
 async function loadForecast(){
