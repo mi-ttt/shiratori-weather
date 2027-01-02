@@ -1,1 +1,76 @@
-{"20270102150000":{"prefNumber":52,"observationNumber":221,"temp":[-1.1,0],"humidity":[94,0],"snow":[68,0],"snow1h":[4,0],"snow6h":[5,0],"snow12h":[41,0],"snow24h":[43,0],"sun10m":[0,0],"sun1h":[0.0,0],"precipitation10m":[1.0,0],"precipitation1h":[3.0,0],"precipitation3h":[4.5,0],"precipitation24h":[28.0,0],"windDirection":[7,0],"wind":[1.5,0],"maxTempTime":{"hour":4,"minute":22},"maxTemp":[0.4,0],"minTempTime":{"hour":15,"minute":1},"minTemp":[-4.6,0],"gustTime":{"hour":4,"minute":25},"gustDirection":[1,0],"gust":[14.4,0]}}
+name: Update AMeDAS data
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download and accumulate observations
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p data
+
+          latest="$(curl -fsSL https://www.jma.go.jp/bosai/amedas/data/latest_time.txt)"
+          ymd="$(TZ=Asia/Tokyo date -d "$latest" +%Y%m%d)"
+          hour="$(TZ=Asia/Tokyo date -d "$latest" +%H)"
+          hour=$((10#$hour / 3 * 3))
+          printf -v hour "%02d" "$hour"
+
+          url="https://www.jma.go.jp/bosai/amedas/data/point/52221/${ymd}_${hour}.json"
+          curl -fsSL "$url" -o /tmp/amedas-latest.json
+
+          python3 - <<'PY'
+          import json
+          from datetime import datetime, timedelta, timezone
+
+          jst = timezone(timedelta(hours=9))
+          path = "data/amedas.json"
+
+          try:
+              with open(path, encoding="utf-8") as f:
+                  old = json.load(f)
+          except (FileNotFoundError, json.JSONDecodeError):
+              old = {}
+
+          with open("/tmp/amedas-latest.json", encoding="utf-8") as f:
+              new = json.load(f)
+
+          merged = {**old, **new}
+          now = datetime.now(jst)
+          cutoff = now - timedelta(hours=30)
+
+          merged = {
+              key: value
+              for key, value in merged.items()
+              if cutoff <= datetime.strptime(key, "%Y%m%d%H%M%S").replace(tzinfo=jst) <= now + timedelta(hours=1)
+          }
+
+          with open(path, "w", encoding="utf-8") as f:
+              json.dump(dict(sorted(merged.items())), f, ensure_ascii=False, separators=(",", ":"))
+          PY
+
+          python3 -m json.tool data/amedas.json > /dev/null
+
+      - name: Commit updated data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/amedas.json
+          if git diff --cached --quiet; then
+            echo "No observation data changes."
+          else
+            git commit -m "Accumulate AMeDAS observations"
+            git push
+          fi
