@@ -135,19 +135,85 @@ function windScale(v){
  return "風力"+n;
 }
 
+
 function draw(id,times,values,unit){
  const canvas=$(id),ctx=canvas.getContext("2d");
  const w=canvas.clientWidth,h=canvas.clientHeight;
  const dpr=window.devicePixelRatio||1;
- canvas.width=w*dpr;canvas.height=h*dpr;
+ canvas.width=w*dpr;
+ canvas.height=h*dpr;
  ctx.setTransform(dpr,0,0,dpr,0,0);
  ctx.clearRect(0,0,w,h);
 
- const data=values.map((v,i)=>({t:times[i],v})).filter(x=>Number.isFinite(x.v));
+ const data=values.map((v,i)=>({t:times[i],v}))
+  .filter(x=>Number.isFinite(x.v));
+
  if(!data.length){
-  ctx.fillStyle="#637487";ctx.font="14px sans-serif";
-  ctx.fillText("データがありません",10,30);return;
+  ctx.fillStyle="#637487";
+  ctx.font="14px sans-serif";
+  ctx.fillText("データがありません",10,30);
+  return;
  }
+
+ let min=Math.min(0,...data.map(x=>x.v));
+ let max=Math.max(...data.map(x=>x.v));
+ if(max===min)max=min+1;
+
+ const left=43,right=12,top=15,bottom=42;
+ const plotW=w-left-right,plotH=h-top-bottom;
+
+ ctx.strokeStyle="#dce5ed";
+ ctx.fillStyle="#637487";
+ ctx.font="11px sans-serif";
+
+ for(let i=0;i<4;i++){
+  const y=top+i*plotH/3;
+  ctx.beginPath();
+  ctx.moveTo(left,y);
+  ctx.lineTo(w-right,y);
+  ctx.stroke();
+
+  const val=max-(max-min)*i/3;
+  ctx.fillText(val.toFixed(1)+unit,2,y-4);
+ }
+
+ ctx.strokeStyle="#1769aa";
+ ctx.lineWidth=2.5;
+ ctx.beginPath();
+
+ data.forEach((p,i)=>{
+  const x=left+i*plotW/Math.max(1,data.length-1);
+  const y=top+(max-p.v)/(max-min)*plotH;
+  if(i===0)ctx.moveTo(x,y);
+  else ctx.lineTo(x,y);
+ });
+ ctx.stroke();
+
+ data.forEach((p,i)=>{
+  const x=left+i*plotW/Math.max(1,data.length-1);
+  const y=top+(max-p.v)/(max-min)*plotH;
+  ctx.fillStyle="#1769aa";
+  ctx.beginPath();
+  ctx.arc(x,y,3,0,Math.PI*2);
+  ctx.fill();
+ });
+
+ // 時刻を一定間隔で表示
+ ctx.fillStyle="#637487";
+ ctx.font="11px sans-serif";
+ const count=Math.min(7,data.length);
+
+ for(let i=0;i<count;i++){
+  const index=Math.round(i*(data.length-1)/Math.max(1,count-1));
+  const x=left+index*plotW/Math.max(1,data.length-1);
+  const label=data[index].t.slice(11,16);
+
+  ctx.textAlign=i===0?"left":i===count-1?"right":"center";
+  ctx.fillText(label,x,h-10);
+ }
+ ctx.textAlign="left";
+}
+
 
  let min=Math.min(0,...data.map(x=>x.v));
  let max=Math.max(...data.map(x=>x.v));
