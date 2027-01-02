@@ -12,22 +12,53 @@ jobs:
   update:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Download latest Nagataki observation data
+      - name: Download and accumulate observations
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p data
+
           latest="$(curl -fsSL https://www.jma.go.jp/bosai/amedas/data/latest_time.txt)"
           ymd="$(TZ=Asia/Tokyo date -d "$latest" +%Y%m%d)"
           hour="$(TZ=Asia/Tokyo date -d "$latest" +%H)"
           hour=$((10#$hour / 3 * 3))
           printf -v hour "%02d" "$hour"
+
           url="https://www.jma.go.jp/bosai/amedas/data/point/52221/${ymd}_${hour}.json"
-          curl -fsSL "$url" -o data/amedas.json
-          python3 -m json.tool data/amedas.json > /dev/null
+          curl -fsSL "$url" -o /tmp/amedas-latest.json
+
+          python3 - <<'PY'
+          import json
+          from datetime import datetime, timedelta, timezone
+
+          jst = timezone(timedelta(hours=9))
+          path = "data/amedas.json"
+
+          try:
+              with open(path, encoding="utf-8") as f:
+                  old = json.load(f)
+              if not isinstance(old, dict):
+                  old = {}
+          except (FileNotFoundError, json.JSONDecodeError):
+              old = {}
+
+          with open("/tmp/amedas-latest.json", encoding="utf-8") as f:
+              new = json.load(f)
+
+          merged = {**old, **new}
+          cutoff = datetime.now(jst) - timedelta(hours=30)
+
+          merged = {
+              k: v for k, v in merged.items()
+              if cutoff <= datetime.strptime(k, "%Y%m%d%H%M%S").replace(tzinfo=jst)
+              <= datetime.now(jst) + timedelta(hours=1)
+          }
+
+          with open(path, "w", encoding="utf-8") as f:
+              json.dump(dict(sorted(merged.items())), f, ensure_ascii=False)
+          PY
 
       - name: Commit updated data
         run: |
@@ -37,6 +68,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "No observation data changes."
           else
-            git commit -m "Update AMeDAS observation data"
+            git commit -m "Accumulate AMeDAS observations"
             git push
           fi
