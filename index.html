@@ -3,523 +3,351 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>白鳥の天気</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10243a">
+<title>白鳥町の気象ダッシュボード</title>
 <style>
-* { box-sizing: border-box; }
-
+:root {
+  color-scheme: light;
+  --bg:#eef3f8;
+  --card:#fff;
+  --ink:#172536;
+  --muted:#68798a;
+  --blue:#1769aa;
+  --line:#dce5ed;
+}
+* { box-sizing:border-box; }
 body {
-  margin: 0;
-  padding: 16px;
-  background: #eef3f8;
-  color: #263445;
-  font-family: sans-serif;
+  margin:0;
+  padding:16px;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;
 }
-
+main { max-width:900px; margin:auto; }
 header {
-  max-width: 900px;
-  margin: 0 auto 16px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
+  background:#10243a;
+  color:white;
+  border-radius:18px;
+  padding:20px;
+  margin-bottom:14px;
 }
-
-h1 { font-size: 25px; margin: 0; }
-
+h1 { font-size:23px; margin:0 0 6px; }
+header p { margin:0; color:#c8d6e4; font-size:13px; }
+.status { font-size:12px; color:var(--muted); margin-top:10px; }
 button {
-  border: 0;
-  border-radius: 10px;
-  padding: 11px 17px;
-  background: #2676c9;
-  color: white;
-  font-size: 15px;
-  cursor: pointer;
+  border:0;
+  border-radius:10px;
+  padding:10px 16px;
+  background:var(--blue);
+  color:white;
+  font-size:14px;
+  cursor:pointer;
 }
-
-button:disabled { opacity: .6; }
-
-#status {
-  max-width: 900px;
-  margin: 0 auto 14px;
-  color: #64748b;
-  font-size: 13px;
-}
-
-main {
-  max-width: 900px;
-  margin: auto;
-}
-
-.current {
-  background: linear-gradient(135deg,#2779c8,#4b9cdb);
-  color: white;
-  border-radius: 18px;
-  padding: 22px;
-  margin-bottom: 15px;
-}
-
-.current h2 {
-  margin: 0 0 10px;
-  font-size: 19px;
-}
-
-.temperature {
-  font-size: 54px;
-  font-weight: bold;
-  margin: 8px 0;
-}
-
-.weather {
-  font-size: 20px;
-}
-
+button:disabled { opacity:.6; }
 .grid {
-  display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  gap: 10px;
-  margin-bottom: 15px;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
 }
-
-.info {
-  background: white;
-  border-radius: 13px;
-  padding: 15px;
-  min-width: 0;
+.card {
+  background:var(--card);
+  border-radius:15px;
+  padding:16px;
+  box-shadow:0 2px 8px #1b35500b;
+  min-width:0;
 }
-
-.info .name {
-  color: #718096;
-  font-size: 13px;
-}
-
-.info .value {
-  font-size: 23px;
-  font-weight: bold;
-  margin-top: 7px;
-  overflow-wrap: anywhere;
-}
-
-.section {
-  background: white;
-  border-radius: 15px;
-  padding: 17px;
-  margin-bottom: 15px;
-}
-
-.section h2 {
-  font-size: 19px;
-  margin: 0 0 13px;
-}
-
+.wide { grid-column:1/-1; }
+.label { color:var(--muted); font-size:13px; }
+.value { font-size:27px; font-weight:700; margin-top:5px; }
+.small { font-size:12px; color:var(--muted); margin-top:5px; }
+h2 { font-size:17px; margin:0 0 12px; }
 canvas {
-  display: block;
-  width: 100%;
-  height: 220px;
+  display:block;
+  width:100%;
+  height:190px;
 }
-
 .days {
-  display: grid;
-  grid-template-columns: repeat(7,minmax(0,1fr));
-  gap: 7px;
+  display:grid;
+  grid-template-columns:repeat(7,minmax(0,1fr));
+  gap:7px;
 }
-
 .day {
-  background: #f1f6fb;
-  border-radius: 10px;
-  text-align: center;
-  padding: 10px 4px;
-  min-width: 0;
+  background:#f2f6fa;
+  border-radius:10px;
+  padding:10px 5px;
+  text-align:center;
+  font-size:12px;
 }
-
-.day .date {
-  font-size: 12px;
-  color: #64748b;
-}
-
-.day .icon {
-  font-size: 25px;
-  margin: 9px 0;
-}
-
-.day .description {
-  font-size: 11px;
-  min-height: 28px;
-}
-
-.day .high {
-  font-weight: bold;
-  color: #d65b42;
-  margin-top: 8px;
-}
-
-.day .low {
-  color: #3684c6;
-  margin-top: 4px;
-}
-
-.day .rain {
-  font-size: 11px;
-  margin-top: 8px;
-}
-
+.day .weather { font-size:22px; margin:7px 0; }
+.day .temp { font-weight:700; }
 footer {
-  text-align: center;
-  color: #8290a0;
-  font-size: 11px;
-  padding: 10px;
+  text-align:center;
+  color:var(--muted);
+  font-size:11px;
+  padding:20px 5px;
 }
-
 @media(max-width:600px) {
-  body { padding: 10px; }
-  h1 { font-size: 21px; }
-  .days { grid-template-columns: repeat(4,minmax(0,1fr)); }
-  .temperature { font-size: 48px; }
+  body { padding:10px; }
+  .days { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .value { font-size:24px; }
 }
 </style>
 </head>
-
 <body>
-
+<main>
 <header>
-  <h1>🌨️ 白鳥の天気</h1>
-  <button id="refresh" onclick="refresh()">更新</button>
+  <h1>白鳥町の気象ダッシュボード</h1>
+  <p>岐阜県郡上市白鳥町周辺の天気</p>
+  <div class="status" id="updated" style="color:#c8d6e4">データ取得中...</div>
+  <div style="margin-top:12px">
+    <button id="refresh" onclick="refresh()">更新</button>
+  </div>
 </header>
 
-<div id="status">天気データを取得しています...</div>
-
-<main>
-
-  <section class="current">
-    <h2>現在の天気</h2>
-    <div id="weather" class="weather">読み込み中...</div>
-    <div id="temperature" class="temperature">--℃</div>
-    <div id="updated">更新日時：--</div>
-  </section>
-
-  <div class="grid">
-    <div class="info">
-      <div class="name">💧 湿度</div>
-      <div class="value" id="humidity">--%</div>
-    </div>
-
-    <div class="info">
-      <div class="name">🌧️ 降水量</div>
-      <div class="value" id="precipitation">-- mm</div>
-    </div>
-
-    <div class="info">
-      <div class="name">❄️ 積雪の深さ（推定）</div>
-      <div class="value" id="snowDepth">-- cm</div>
-    </div>
-
-    <div class="info">
-      <div class="name">🌨️ 降雪量</div>
-      <div class="value" id="snowfall">-- cm</div>
-    </div>
-
-    <div class="info">
-      <div class="name">💨 風速</div>
-      <div class="value" id="windSpeed">-- m/s</div>
-    </div>
-
-    <div class="info">
-      <div class="name">🧭 風向</div>
-      <div class="value" id="windDirection">--</div>
-    </div>
-
-    <div class="info">
-      <div class="name">🌬️ 風力の目安</div>
-      <div class="value" id="windForce">--</div>
-    </div>
+<section class="grid">
+  <div class="card">
+    <div class="label">現在の気温</div>
+    <div class="value" id="temp">-- ℃</div>
+    <div class="small" id="weather">天気を取得中</div>
+  </div>
+  <div class="card">
+    <div class="label">湿度</div>
+    <div class="value" id="humidity">-- %</div>
+  </div>
+  <div class="card">
+    <div class="label">降水量</div>
+    <div class="value" id="rain">-- mm</div>
+  </div>
+  <div class="card">
+    <div class="label">積雪の深さ（推定）</div>
+    <div class="value" id="snow">-- cm</div>
+  </div>
+  <div class="card">
+    <div class="label">降雪量（推定）</div>
+    <div class="value" id="snowfall">-- cm</div>
+  </div>
+  <div class="card">
+    <div class="label">風速</div>
+    <div class="value" id="wind">-- m/s</div>
+  </div>
+  <div class="card">
+    <div class="label">風向</div>
+    <div class="value" id="direction">--</div>
+  </div>
+  <div class="card">
+    <div class="label">風力の目安</div>
+    <div class="value" id="force">--</div>
+    <div class="small">ビューフォート風力階級の目安</div>
   </div>
 
-  <section class="section">
-    <h2>📈 24時間の気温</h2>
-    <canvas id="temperatureChart"></canvas>
-  </section>
-
-  <section class="section">
-    <h2>🌧️ 24時間の降水量</h2>
+  <div class="card wide">
+    <h2>24時間の気温</h2>
+    <canvas id="tempChart"></canvas>
+  </div>
+  <div class="card wide">
+    <h2>24時間の降水量</h2>
     <canvas id="rainChart"></canvas>
-  </section>
-
-  <section class="section">
-    <h2>📅 7日間の天気予報</h2>
-    <div id="days" class="days">読み込み中...</div>
-  </section>
-
-</main>
+  </div>
+  <div class="card wide">
+    <h2>7日間の天気予報</h2>
+    <div class="days" id="days">取得中...</div>
+  </div>
+</section>
 
 <footer>
-  天気データ：Open-Meteo<br>
-  積雪量・降雪量は予測モデルによる推定値です。
+  データ提供：Open-Meteo<br>
+  積雪・降雪量は気象モデルによる推定値です。観測値とは異なる場合があります。
 </footer>
+</main>
 
 <script>
-const LAT = 35.88203;
-const LON = 136.85917;
-
-const $ = id => document.getElementById(id);
-
-function weatherInfo(code) {
-  if (code === 0) return ["☀️","快晴"];
-  if (code === 1) return ["🌤️","おおむね晴れ"];
-  if (code === 2) return ["⛅","一部くもり"];
-  if (code === 3) return ["☁️","くもり"];
-  if (code === 45 || code === 48) return ["🌫️","霧"];
-  if (code >= 51 && code <= 57) return ["🌦️","霧雨"];
-  if (code >= 61 && code <= 67) return ["🌧️","雨"];
-  if (code >= 71 && code <= 77) return ["❄️","雪"];
-  if (code >= 80 && code <= 82) return ["🌧️","にわか雨"];
-  if (code >= 85 && code <= 86) return ["🌨️","にわか雪"];
-  if (code >= 95) return ["⛈️","雷雨"];
-  return ["🌥️","不明"];
-}
+const LAT=35.88203;
+const LON=136.85917;
+const $=id=>document.getElementById(id);
 
 function direction(deg) {
-  const names = [
-    "北","北北東","北東","東北東",
-    "東","東南東","南東","南南東",
-    "南","南南西","南西","西南西",
-    "西","西北西","北西","北北西"
-  ];
-  return names[Math.round(deg / 22.5) % 16];
+  const names=["北","北北東","北東","東北東","東","東南東",
+    "南東","南南東","南","南南西","南西","西南西",
+    "西","西北西","北西","北北西"];
+  return names[Math.round(deg/22.5)%16];
+}
+
+function weatherName(code) {
+  if(code===0) return "快晴";
+  if(code===1) return "晴れ";
+  if(code===2) return "一部くもり";
+  if(code===3) return "くもり";
+  if(code===45||code===48) return "霧";
+  if(code>=51&&code<=67) return "雨";
+  if(code>=71&&code<=77) return "雪";
+  if(code>=80&&code<=82) return "雨";
+  if(code>=85&&code<=86) return "雪";
+  if(code>=95) return "雷雨";
+  return "不明";
+}
+
+function weatherIcon(code) {
+  if(code===0) return "☀️";
+  if(code<=2) return "🌤️";
+  if(code===3) return "☁️";
+  if(code>=71&&code<=77) return "❄️";
+  if(code>=85&&code<=86) return "🌨️";
+  if(code>=51&&code<=67||code>=80&&code<=82) return "🌧️";
+  if(code>=95) return "⛈️";
+  return "🌫️";
 }
 
 function beaufort(speed) {
-  if (speed < 0.3) return "0級（静穏）";
-  if (speed < 1.6) return "1級";
-  if (speed < 3.4) return "2級";
-  if (speed < 5.5) return "3級";
-  if (speed < 8.0) return "4級";
-  if (speed < 10.8) return "5級";
-  if (speed < 13.9) return "6級";
-  if (speed < 17.2) return "7級";
-  if (speed < 20.8) return "8級";
-  if (speed < 24.5) return "9級";
-  if (speed < 28.5) return "10級";
-  if (speed < 32.7) return "11級";
-  return "12級以上";
+  if(speed<0.3) return "0（静穏）";
+  if(speed<1.6) return "1（至軽風）";
+  if(speed<3.4) return "2（軽風）";
+  if(speed<5.5) return "3（軟風）";
+  if(speed<8.0) return "4（和風）";
+  if(speed<10.8) return "5（疾風）";
+  if(speed<13.9) return "6（雄風）";
+  if(speed<17.2) return "7（強風）";
+  if(speed<20.8) return "8（暴風）";
+  if(speed<24.5) return "9（強い暴風）";
+  if(speed<28.5) return "10（全暴風）";
+  if(speed<32.7) return "11（猛烈な風）";
+  return "12（台風級）";
 }
 
-function draw(id, times, values, unit) {
-  const canvas = $(id);
-  const rect = canvas.getBoundingClientRect();
-  const w = Math.max(280, rect.width);
-  const h = 220;
-  const ratio = window.devicePixelRatio || 1;
+function draw(id,times,values,unit) {
+  const canvas=$(id);
+  const width=canvas.clientWidth;
+  const height=190;
+  const ratio=window.devicePixelRatio||1;
+  canvas.width=width*ratio;
+  canvas.height=height*ratio;
+  const ctx=canvas.getContext("2d");
+  ctx.scale(ratio,ratio);
+  const left=38,right=10,top=12,bottom=27;
+  const plotW=width-left-right;
+  const plotH=height-top-bottom;
+  const valid=values.filter(v=>Number.isFinite(v));
+  if(!valid.length) return;
+  let min=Math.min(0,...valid);
+  let max=Math.max(...valid);
+  if(max===min) max=min+1;
+  const x=i=>left+i*plotW/Math.max(1,values.length-1);
+  const y=v=>top+(max-v)*plotH/(max-min);
 
-  canvas.width = w * ratio;
-  canvas.height = h * ratio;
+  ctx.font="11px sans-serif";
+  ctx.fillStyle="#68798a";
+  ctx.strokeStyle="#dce5ed";
+  ctx.lineWidth=1;
 
-  const ctx = canvas.getContext("2d");
-  ctx.setTransform(ratio,0,0,ratio,0,0);
-
-  const data = times.map((t,i) => ({
-    t: t,
-    v: Number(values[i]) || 0
-  }));
-
-  if (!data.length) return;
-
-  const min = Math.min(0,...data.map(x => x.v));
-  let max = Math.max(1,...data.map(x => x.v));
-  if (max === min) max = min + 1;
-
-  const left = 38;
-  const right = 10;
-  const top = 15;
-  const bottom = 30;
-  const plotW = w-left-right;
-  const plotH = h-top-bottom;
-
-  ctx.clearRect(0,0,w,h);
-  ctx.font = "11px sans-serif";
-  ctx.fillStyle = "#718096";
-  ctx.strokeStyle = "#e1e8ef";
-  ctx.lineWidth = 1;
-
-  for (let i=0;i<=4;i++) {
-    const y = top + plotH*i/4;
+  for(let j=0;j<=4;j++) {
+    const v=min+(max-min)*j/4;
+    const yy=y(v);
     ctx.beginPath();
-    ctx.moveTo(left,y);
-    ctx.lineTo(w-right,y);
+    ctx.moveTo(left,yy);
+    ctx.lineTo(width-right,yy);
     ctx.stroke();
-
-    const value = max-(max-min)*i/4;
-    ctx.textAlign = "right";
-    ctx.fillText(value.toFixed(1)+unit,left-5,y+4);
+    ctx.textAlign="right";
+    ctx.fillText(v.toFixed(1),left-5,yy+4);
   }
 
-  ctx.strokeStyle = "#287dc2";
-  ctx.lineWidth = 2.5;
+  ctx.strokeStyle="#1769aa";
+  ctx.lineWidth=2.5;
   ctx.beginPath();
-
-  data.forEach((item,i) => {
-    const x = left + i*plotW/Math.max(1,data.length-1);
-    const y = top + plotH - (item.v-min)/(max-min)*plotH;
-
-    if (i === 0) ctx.moveTo(x,y);
-    else ctx.lineTo(x,y);
+  let started=false;
+  values.forEach((v,i)=>{
+    if(!Number.isFinite(v)) return;
+    if(!started) {
+      ctx.moveTo(x(i),y(v));
+      started=true;
+    } else {
+      ctx.lineTo(x(i),y(v));
+    }
   });
-
   ctx.stroke();
 
-  const count = Math.min(7,data.length);
-
-  for (let i=0;i<count;i++) {
-    const index = Math.round(
-      i*(data.length-1)/Math.max(1,count-1)
-    );
-
-    const x = left + index*plotW/Math.max(1,data.length-1);
-    const label = data[index].t.slice(11,16);
-
-    ctx.fillStyle = "#718096";
-    ctx.textAlign = i===0 ? "left" : i===count-1 ? "right" : "center";
-    ctx.fillText(label,x,h-8);
+  ctx.fillStyle="#68798a";
+  ctx.textAlign="center";
+  const count=Math.min(7,times.length);
+  for(let i=0;i<count;i++) {
+    const index=Math.round(i*(times.length-1)/Math.max(1,count-1));
+    ctx.fillText(times[index].slice(11,16),x(index),height-7);
   }
-
-  ctx.textAlign = "left";
+  ctx.textAlign="left";
 }
 
 async function loadWeather() {
-  const url =
-    "https://api.open-meteo.com/v1/forecast" +
-    "?latitude=" + LAT +
-    "&longitude=" + LON +
-    "&current=temperature_2m,relative_humidity_2m,precipitation,snowfall,snow_depth,wind_speed_10m,wind_direction_10m,weather_code" +
-    "&hourly=temperature_2m,precipitation" +
-    "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
-    "&forecast_days=7" +
-    "&timezone=Asia%2FTokyo" +
-    "&wind_speed_unit=ms" +
+  const url="https://api.open-meteo.com/v1/forecast"+
+    "?latitude="+LAT+
+    "&longitude="+LON+
+    "&current=temperature_2m,relative_humidity_2m,precipitation,snowfall,snow_depth,wind_speed_10m,wind_direction_10m,weather_code"+
+    "&hourly=temperature_2m,precipitation"+
+    "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max"+
+    "&forecast_days=7"+
+    "&timezone=Asia%2FTokyo"+
+    "&wind_speed_unit=ms"+
     "&precipitation_unit=mm";
 
-  const response = await fetch(url);
+  const response=await fetch(url);
+  if(!response.ok) throw new Error("天気データを取得できませんでした");
+  const data=await response.json();
+  const c=data.current;
+  const h=data.hourly;
+  const d=data.daily;
 
-  if (!response.ok) {
-    throw new Error("天気データを取得できませんでした");
-  }
+  $("temp").textContent=c.temperature_2m.toFixed(1)+" ℃";
+  $("humidity").textContent=c.relative_humidity_2m+" %";
+  $("rain").textContent=c.precipitation.toFixed(1)+" mm";
+  $("snow").textContent=(c.snow_depth*100).toFixed(0)+" cm";
+  $("snowfall").textContent=(c.snowfall*100).toFixed(1)+" cm";
+  $("wind").textContent=c.wind_speed_10m.toFixed(1)+" m/s";
+  $("direction").textContent=direction(c.wind_direction_10m);
+  $("force").textContent=beaufort(c.wind_speed_10m);
+  $("weather").textContent=weatherIcon(c.weather_code)+" "+weatherName(c.weather_code);
 
-  const data = await response.json();
+  const now=new Date(c.time);
+  const start=h.time.findIndex(t=>new Date(t)>=now);
+  const first=Math.max(0,start);
+  const times=h.time.slice(first,first+24);
+  draw("tempChart",times,h.temperature_2m.slice(first,first+24),"℃");
+  draw("rainChart",times,h.precipitation.slice(first,first+24),"mm");
 
-  const c = data.current;
-  const info = weatherInfo(c.weather_code);
-
-  $("weather").textContent = info[0] + " " + info[1];
-  $("temperature").textContent = c.temperature_2m.toFixed(1) + "℃";
-  $("humidity").textContent = c.relative_humidity_2m + "%";
-  $("precipitation").textContent = c.precipitation.toFixed(1) + " mm";
-
-  $("snowDepth").textContent =
-    c.snow_depth == null ? "データなし" :
-    (c.snow_depth * 100).toFixed(0) + " cm";
-
-  $("snowfall").textContent =
-    c.snowfall == null ? "データなし" :
-    c.snowfall.toFixed(1) + " cm";
-
-  $("windSpeed").textContent =
-    c.wind_speed_10m.toFixed(1) + " m/s";
-
-  $("windDirection").textContent =
-    direction(c.wind_direction_10m);
-
-  $("windForce").textContent =
-    beaufort(c.wind_speed_10m);
-
-  const now = new Date();
-
-  $("updated").textContent =
-    "データ時刻：" +
-    now.toLocaleString("ja-JP", {
-      month:"numeric",
-      day:"numeric",
-      hour:"2-digit",
-      minute:"2-digit"
-    });
-
-  const hourly = data.hourly;
-  const start = hourly.time.findIndex(t => t >= c.time);
-
-  const from = start >= 0 ? start : 0;
-  const to = Math.min(from+24,hourly.time.length);
-
-  const times = hourly.time.slice(from,to);
-
-  draw(
-    "temperatureChart",
-    times,
-    hourly.temperature_2m.slice(from,to),
-    "℃"
-  );
-
-  draw(
-    "rainChart",
-    times,
-    hourly.precipitation.slice(from,to),
-    "mm"
-  );
-
-  const daily = data.daily;
-  const weekdays = ["日","月","火","水","木","金","土"];
-
-  $("days").innerHTML = daily.time.map((date,i) => {
-    const d = new Date(date + "T12:00:00");
-    const info = weatherInfo(daily.weather_code[i]);
-
-    return `
-      <div class="day">
-        <div class="date">
-          ${i===0 ? "今日" : weekdays[d.getDay()] + "曜日"}
-        </div>
-        <div class="icon">${info[0]}</div>
-        <div class="description">${info[1]}</div>
-        <div class="high">${daily.temperature_2m_max[i].toFixed(0)}℃</div>
-        <div class="low">${daily.temperature_2m_min[i].toFixed(0)}℃</div>
-        <div class="rain">☔ ${daily.precipitation_probability_max[i] ?? "--"}%</div>
-      </div>
-    `;
+  $("days").innerHTML=d.time.map((date,i)=>{
+    const day=new Date(date+"T00:00:00");
+    const weekday=["日","月","火","水","木","金","土"][day.getDay()];
+    return `<div class="day">
+      <div>${date.slice(5).replace("-","/")}</div>
+      <div>${weekday}曜日</div>
+      <div class="weather">${weatherIcon(d.weather_code[i])}</div>
+      <div>${weatherName(d.weather_code[i])}</div>
+      <div class="temp">${d.temperature_2m_max[i].toFixed(0)}°</div>
+      <div>${d.temperature_2m_min[i].toFixed(0)}°</div>
+      <div class="small">降水 ${d.precipitation_probability_max[i]??"--"}%</div>
+    </div>`;
   }).join("");
 
-  $("status").textContent = "正常に更新しました";
+  $("updated").textContent="最終更新："+now.toLocaleString("ja-JP");
 }
 
 async function refresh() {
-  const button = $("refresh");
-
-  button.disabled = true;
-  button.textContent = "更新中…";
-  $("status").textContent = "天気データを取得しています...";
-
+  const button=$("refresh");
+  button.disabled=true;
+  button.textContent="更新中…";
   try {
-    await Promise.race([
-      loadWeather(),
-      new Promise((_,reject) =>
-        setTimeout(() => reject(new Error("通信がタイムアウトしました")),15000)
-      )
-    ]);
-  } catch (error) {
-    $("status").textContent = "取得エラー：" + error.message;
+    await loadWeather();
+  } catch(error) {
+    $("updated").textContent="取得エラー："+error.message;
   } finally {
-    button.disabled = false;
-    button.textContent = "更新";
+    button.disabled=false;
+    button.textContent="更新";
   }
 }
 
 refresh();
-
 setInterval(refresh,15*60*1000);
 
-window.addEventListener("resize", () => {
-  if (window.lastWeatherData) {
-    // 次回更新時にグラフも画面幅に合わせて描画されます。
-  }
+window.addEventListener("resize",()=>{
+  if(window.lastWeatherData) refresh();
 });
 </script>
-
 </body>
 </html>
