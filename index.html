@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#10243a">
-<title>白鳥町の気象ダッシュボード</title>
+<title>白鳥の天気</title>
 <style>
 :root {
   color-scheme: light;
@@ -26,8 +26,8 @@ body {
 }
 main { max-width:900px; margin:auto; }
 header {
-  background:#10243a;
-  color:white;
+  background:#ffffff;
+  color:#172536;
   border-radius:18px;
   padding:20px;
   margin-bottom:14px;
@@ -97,7 +97,7 @@ footer {
 <body>
 <main>
 <header>
-  <h1>白鳥町の気象ダッシュボード</h1>
+  <h1>白鳥の天気</h1>
   <p>岐阜県郡上市白鳥町周辺の天気</p>
   <div class="status" id="updated" style="color:#c8d6e4">データ取得中...</div>
   <div style="margin-top:12px">
@@ -191,9 +191,9 @@ function weatherIcon(code) {
   if(code===0) return "☀️";
   if(code<=2) return "🌤️";
   if(code===3) return "☁️";
-  if(code>=71&&code<=77) return "❄️";
-  if(code>=85&&code<=86) return "🌨️";
-  if(code>=51&&code<=67||code>=80&&code<=82) return "🌧️";
+  if(code>=71&&code<=77) return "⛄️";
+  if(code>=85&&code<=86) return "☃️";
+  if(code>=51&&code<=67||code>=80&&code<=82) return "☔️";
   if(code>=95) return "⛈️";
   return "🌫️";
 }
