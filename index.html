@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="ja">
 <head>
@@ -6,111 +7,264 @@
 <meta name="theme-color" content="#10243a">
 <title>白鳥町の気象ダッシュボード</title>
 <style>
-:root{color-scheme:light;--bg:#f2f6fa;--card:#fff;--ink:#172536;--muted:#637487;--line:#dce5ed;--blue:#1769aa;--snow:#e7f4ff}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif}
+:root{color-scheme:light;--bg:#f2f6fa;--card:#fff;--ink:#172536;--muted:#637487;--line:#dce5ed;--blue:#1769aa}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif}
 header{background:#10243a;color:white;padding:22px max(18px,calc((100vw - 980px)/2))}
-header h1{margin:0;font-size:clamp(23px,4vw,32px)}header p{margin:6px 0 0;color:#c5d6e5}
-main{max-width:980px;margin:18px auto;padding:0 14px 36px}.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+header h1{margin:0;font-size:clamp(23px,4vw,32px)}
+header p{margin:6px 0 0;color:#c5d6e5}
+main{max-width:980px;margin:18px auto;padding:0 14px 36px}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 2px 8px #18324a0a;margin-bottom:14px}
-.card h2{font-size:17px;margin:0 0 12px}.hero{display:flex;align-items:center;gap:18px}.temp{font-size:clamp(46px,9vw,72px);font-weight:750;line-height:1}.weather{font-size:19px;font-weight:650}.muted,.meta{color:var(--muted);font-size:13px}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.metric{background:#f5f8fb;border-radius:12px;padding:12px}.metric b{display:block;font-size:23px;margin-top:5px}
-.status{padding:10px 12px;border-radius:10px;background:#eef5fb;color:#34536e;font-size:13px}.error{background:#fff1f0;color:#9c3028}.chartwrap{height:220px;position:relative}canvas{width:100%;height:100%;display:block}.legend{font-size:12px;color:var(--muted);margin-top:5px}
+.card h2{font-size:17px;margin:0 0 12px}
+.hero{display:flex;align-items:center;gap:18px}
+.temp{font-size:clamp(46px,9vw,72px);font-weight:750;line-height:1}
+.weather{font-size:19px;font-weight:650}
+.muted,.meta{color:var(--muted);font-size:13px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.metric{background:#f5f8fb;border-radius:12px;padding:12px;min-width:0}
+.metric b{display:block;font-size:22px;margin-top:5px;overflow-wrap:anywhere}
+.status{padding:10px 12px;border-radius:10px;background:#eef5fb;color:#34536e;font-size:13px}
+.error{background:#fff1f0;color:#9c3028}
+.chartwrap{height:220px;position:relative}
+canvas{width:100%;height:100%;display:block}
+.legend{font-size:12px;color:var(--muted);margin-top:5px}
 button{border:0;border-radius:10px;background:var(--blue);color:white;padding:10px 16px;font:inherit;font-weight:650;cursor:pointer}
 footer{max-width:980px;margin:auto;padding:0 16px 30px;color:var(--muted);font-size:12px;line-height:1.7}
 @media(max-width:620px){.row{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}.card{padding:14px}}
 </style>
 </head>
 <body>
-<header><h1>白鳥町の気象ダッシュボード</h1><p>岐阜県郡上市・アメダス長滝の観測データと天気予報</p></header>
+<header>
+<h1>白鳥町の気象ダッシュボード</h1>
+<p>岐阜県郡上市・白鳥町周辺の気象情報</p>
+</header>
+
 <main>
-  <section class="card">
-    <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
-      <h2>現在の観測（気象庁・アメダス長滝）</h2><button id="refresh">更新</button>
-    </div>
-    <div id="jmaStatus" class="status">観測データを取得しています…</div>
-    <div class="hero" style="margin:18px 0">
-      <div id="temp" class="temp">--℃</div>
-      <div><div id="weather" class="weather">観測データ確認中</div><div id="obsTime" class="muted">観測時刻：--</div></div>
-    </div>
-    <div class="metrics">
-      <div class="metric"><span class="muted">1時間降水量</span><b id="rain1h">-- mm</b></div>
-      <div class="metric"><span class="muted">積雪深</span><b id="snowDepth">-- cm</b></div>
-      <div class="metric"><span class="muted">6時間降雪量</span><b id="snow6h">-- cm</b></div>
-      <div class="metric"><span class="muted">湿度</span><b id="humidity">-- %</b></div>
-      <div class="metric"><span class="muted">風速</span><b id="wind">-- m/s</b></div>
-      <div class="metric"><span class="muted">風向</span><b id="direction">--</b></div>
-    </div>
-  </section>
+<section class="card">
+<div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
+<h2>現在の天気（Open-Meteo）</h2>
+<button id="refresh">更新</button>
+</div>
+<div id="status" class="status">気象データを取得しています…</div>
 
-  <section class="row">
-    <div class="card"><h2>気温の推移（取得できた観測値）</h2><div class="chartwrap"><canvas id="tempChart"></canvas></div><div class="legend">アメダス長滝・最新の観測ファイル内の値。点が少ない場合があります。</div></div>
-    <div class="card"><h2>降水量の推移（取得できた観測値）</h2><div class="chartwrap"><canvas id="rainChart"></canvas></div><div class="legend">1時間降水量。観測値がない時刻は線をつなぎません。</div></div>
-  </section>
+<div class="hero" style="margin:18px 0">
+<div id="temp" class="temp">--℃</div>
+<div>
+<div id="weather" class="weather">読み込み中</div>
+<div id="obsTime" class="muted">更新時刻：--</div>
+</div>
+</div>
 
-  <section class="card">
-    <h2>これからの予報（Open-Meteo）</h2>
-    <div id="forecastStatus" class="status">予報データを取得しています…</div>
-    <div class="row" style="margin-top:12px">
-      <div><div class="muted">現在の予報気温</div><div id="forecastTemp" style="font-size:30px;font-weight:700">--℃</div><div id="forecastDesc" class="muted">--</div></div>
-      <div><div class="muted">今日の最高 / 最低</div><div id="highlow" style="font-size:25px;font-weight:700">-- / --</div><div class="muted">7日間予報</div></div>
-    </div>
-    <div id="days" class="metrics" style="margin-top:14px"></div>
-  </section>
+<div class="metrics">
+<div class="metric"><span class="muted">湿度</span><b id="humidity">-- %</b></div>
+<div class="metric"><span class="muted">降水量</span><b id="rain">-- mm</b></div>
+<div class="metric"><span class="muted">積雪深（推定）</span><b id="snowDepth">-- cm</b></div>
+<div class="metric"><span class="muted">降雪量</span><b id="snowfall">-- cm</b></div>
+<div class="metric"><span class="muted">風速</span><b id="wind">-- m/s</b></div>
+<div class="metric"><span class="muted">風向</span><b id="direction">--</b></div>
+<div class="metric"><span class="muted">風力階級の目安</span><b id="windForce">--</b></div>
+</div>
+<p class="muted">※積雪深・降雪量・風などは気象モデルによる推定値です。観測所の実測値とは異なる場合があります。</p>
+</section>
+
+<section class="row">
+<div class="card">
+<h2>今後24時間の気温</h2>
+<div class="chartwrap"><canvas id="tempChart"></canvas></div>
+<div class="legend">1時間ごとの予報気温（℃）</div>
+</div>
+<div class="card">
+<h2>今後24時間の降水量</h2>
+<div class="chartwrap"><canvas id="rainChart"></canvas></div>
+<div class="legend">1時間ごとの予報降水量（mm）</div>
+</div>
+</section>
+
+<section class="card">
+<h2>これからの天気予報</h2>
+<div id="forecastStatus" class="status">予報を取得しています…</div>
+<div class="row" style="margin-top:12px">
+<div>
+<div class="muted">現在の予報気温</div>
+<div id="forecastTemp" style="font-size:30px;font-weight:700">--℃</div>
+<div id="forecastDesc" class="muted">--</div>
+</div>
+<div>
+<div class="muted">今日の最高 / 最低</div>
+<div id="highlow" style="font-size:25px;font-weight:700">-- / --</div>
+<div class="muted">7日間予報</div>
+</div>
+</div>
+<div id="days" class="metrics" style="margin-top:14px"></div>
+</section>
 </main>
+
 <footer>
-  <p>観測データ：気象庁アメダス長滝（観測所番号52221）。予報データ：Open-Meteo。</p>
-  <p>観測データは更新の遅れや欠測が生じる場合があります。表示は気象庁の公式サービスではありません。防災・避難の判断には気象庁などの公式情報をご確認ください。</p>
-  <p>Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0). <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">License</a>.</p>
-  <p>気象庁データ：<a href="https://www.jma.go.jp/bosai/amedas/" target="_blank" rel="noopener">アメダス</a></p>
+<p>気象データ：Open-Meteo（気象モデルによる予報・推定値）</p>
+<p>このページは気象庁の公式サービスではありません。防災・避難の判断には気象庁などの公式情報をご確認ください。</p>
+<p>Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0).</p>
 </footer>
+
 <script>
-const STATION="52221", LAT=35.88203, LON=136.85917;
+const LAT=35.88203,LON=136.85917;
 const $=id=>document.getElementById(id);
-function val(x,unit=""){return Array.isArray(x)&&Number.isFinite(x[0])?x[0]+unit:"--"+unit}
-function direction(v){const d=["北","北北東","北東","東北東","東","東南東","南東","南南東","南","南南西","南西","西南西","西","西北西","北西","北北西"];return Number.isFinite(v)?d[Math.round(v)%16]:"--"}
-function fmtTime(k){return k.slice(8,10)+":"+k.slice(10,12)}
-function draw(canvasId,items,key,unit){
- const c=$(canvasId),ctx=c.getContext("2d"),w=c.clientWidth,h=c.clientHeight,dpr=devicePixelRatio||1;c.width=w*dpr;c.height=h*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
- const a=items.map(x=>({label:fmtTime(x.t),v:Array.isArray(x.d[key])?x.d[key][0]:null})).filter(x=>Number.isFinite(x.v));
- if(!a.length){ctx.fillStyle="#637487";ctx.font="14px sans-serif";ctx.fillText("グラフにできる観測値がありません",10,30);return}
- const min=Math.min(...a.map(x=>x.v)),max=Math.max(...a.map(x=>x.v)),pad=30,lo=min===max?min-1:min,hi=min===max?max+1:max;
- ctx.strokeStyle="#dce5ed";ctx.fillStyle="#637487";ctx.font="11px sans-serif";
- for(let i=0;i<4;i++){let y=pad+i*(h-pad*2)/3;ctx.beginPath();ctx.moveTo(34,y);ctx.lineTo(w-8,y);ctx.stroke();ctx.fillText((hi-(hi-lo)*i/3).toFixed(1)+unit,2,y-4)}
- ctx.strokeStyle="#1769aa";ctx.lineWidth=2.5;ctx.beginPath();a.forEach((p,i)=>{let x=38+i*(w-52)/Math.max(1,a.length-1),y=pad+(hi-p.v)/(hi-lo)*(h-pad*2);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();
- a.forEach((p,i)=>{let x=38+i*(w-52)/Math.max(1,a.length-1),y=pad+(hi-p.v)/(hi-lo)*(h-pad*2);ctx.fillStyle="#1769aa";ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fill()});
- ctx.fillStyle="#637487";ctx.fillText(a[0].label,36,h-6);ctx.fillText(a[a.length-1].label,Math.max(36,w-52),h-6)
+
+function weatherName(c){
+ if([71,73,75,77,85,86].includes(c))return "雪";
+ if([61,63,65,66,67,80,81,82].includes(c))return "雨";
+ if([45,48].includes(c))return "霧";
+ if(c===0)return "晴れ";
+ if([1,2].includes(c))return "晴れ時々くもり";
+ if(c===3)return "くもり";
+ if([51,53,55].includes(c))return "霧雨";
+ if([95,96,99].includes(c))return "雷雨";
+ return "天気情報";
 }
-async function loadJma(){
- const status=$("jmaStatus");status.className="status";status.textContent="気象庁の観測データを読み込んでいます…";
+
+function direction(deg){
+ const names=["北","北北東","北東","東北東","東","東南東","南東","南南東","南","南南西","南西","西南西","西","西北西","北西","北北西"];
+ return Number.isFinite(deg)?names[Math.round(deg/22.5)%16]:"--";
+}
+
+function windScale(v){
+ if(!Number.isFinite(v))return "--";
+ const limits=[0.3,1.6,3.4,5.5,8.0,10.8,13.9,17.2,20.8,24.5,28.5,32.7];
+ let n=0;
+ while(n<limits.length&&v>=limits[n])n++;
+ return "風力"+n;
+}
+
+function draw(id,times,values,unit){
+ const canvas=$(id),ctx=canvas.getContext("2d");
+ const w=canvas.clientWidth,h=canvas.clientHeight;
+ const dpr=window.devicePixelRatio||1;
+ canvas.width=w*dpr;canvas.height=h*dpr;
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+ ctx.clearRect(0,0,w,h);
+
+ const data=values.map((v,i)=>({t:times[i],v})).filter(x=>Number.isFinite(x.v));
+ if(!data.length){
+  ctx.fillStyle="#637487";ctx.font="14px sans-serif";
+  ctx.fillText("データがありません",10,30);return;
+ }
+
+ let min=Math.min(0,...data.map(x=>x.v));
+ let max=Math.max(...data.map(x=>x.v));
+ if(max===min)max=min+1;
+ const left=40,right=10,top=15,bottom=30;
+ const plotW=w-left-right,plotH=h-top-bottom;
+
+ ctx.strokeStyle="#dce5ed";ctx.fillStyle="#637487";
+ ctx.font="11px sans-serif";
+ for(let i=0;i<4;i++){
+  const y=top+i*plotH/3;
+  ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();
+  const val=max-(max-min)*i/3;
+  ctx.fillText(val.toFixed(1)+unit,2,y-4);
+ }
+
+ ctx.strokeStyle="#1769aa";ctx.lineWidth=2.5;ctx.beginPath();
+ data.forEach((p,i)=>{
+  const x=left+i*plotW/Math.max(1,data.length-1);
+  const y=top+(max-p.v)/(max-min)*plotH;
+  if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+ });
+ ctx.stroke();
+
+ data.forEach((p,i)=>{
+  const x=left+i*plotW/Math.max(1,data.length-1);
+  const y=top+(max-p.v)/(max-min)*plotH;
+  ctx.fillStyle="#1769aa";ctx.beginPath();
+  ctx.arc(x,y,3,0,Math.PI*2);ctx.fill();
+ });
+
+ ctx.fillStyle="#637487";
+ ctx.fillText(data[0].t.slice(11,16),left,h-6);
+ ctx.fillText(data[data.length-1].t.slice(11,16),Math.max(left,w-48),h-6);
+}
+
+async function loadWeather(){
+ const status=$("status");
+ status.className="status";
+ status.textContent="Open-Meteoからデータを取得しています…";
+
  try{
-  // GitHub Actionsが取得して同じサイト内に保存したJSONを読む（ブラウザから気象庁へ直接アクセスしない）
-  const r=await fetch("./data/amedas.json?ts="+Date.now(),{cache:"no-store"});
-  if(!r.ok)throw Error("保存済み観測データを取得できません（HTTP "+r.status+"）。GitHub Actionsの実行状況を確認してください");
-  const data=await r.json(),keys=Object.keys(data).filter(k=>/^\d{12}$/.test(k)).sort(),items=keys.map(t=>({t,d:data[t]}));
-  const key=keys[keys.length-1],d=data[key];if(!d)throw Error("保存済みの観測値がありません");
-  $("temp").textContent=val(d.temp,"℃");$("rain1h").textContent=val(d.precipitation1h," mm");
-  $("snowDepth").textContent=val(d.snow," cm");$("snow6h").textContent=val(d.snow6h," cm");
-  $("humidity").textContent=val(d.humidity," %");$("wind").textContent=val(d.wind," m/s");
-  $("direction").textContent=direction(Array.isArray(d.windDirection)?d.windDirection[0]:NaN);
-  $("obsTime").textContent="観測時刻："+key.slice(0,4)+"/"+key.slice(4,6)+"/"+key.slice(6,8)+" "+fmtTime(key);
-  const t=Array.isArray(d.temp)?d.temp[0]:null,rain=Array.isArray(d.precipitation1h)?d.precipitation1h[0]:null;
-  $("weather").textContent=rain>0?(t<=1?"降水あり（雪の可能性）":"降水あり"):"降水なし";
-  status.textContent="取得成功：気象庁アメダス長滝（保存データ）";
-  draw("tempChart",items,"temp","℃");draw("rainChart",items,"precipitation1h","mm");
- }catch(e){status.className="status error";status.textContent="実測データを読み込めません："+e.message+"。予報値で代用はしません。"}
+  const url=`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=temperature_2m,relative_humidity_2m,precipitation,snowfall,snow_depth,wind_speed_10m,wind_direction_10m,weather_code&hourly=temperature_2m,precipitation&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=7&timezone=Asia%2FTokyo&wind_speed_unit=ms&precipitation_unit=mm`;
+
+  const response=await fetch(url);
+  if(!response.ok)throw Error("データを取得できません（HTTP "+response.status+"）");
+  const x=await response.json();
+  const c=x.current,hour=x.hourly,day=x.daily;
+
+  $("temp").textContent=Number(c.temperature_2m).toFixed(1)+"℃";
+  $("weather").textContent=weatherName(c.weather_code);
+  $("humidity").textContent=c.relative_humidity_2m+" %";
+  $("rain").textContent=Number(c.precipitation).toFixed(1)+" mm";
+
+  $("snowDepth").textContent=Number.isFinite(c.snow_depth)?
+   (c.snow_depth*100).toFixed(0)+" cm":"-- cm";
+  $("snowfall").textContent=Number.isFinite(c.snowfall)?
+   Number(c.snowfall).toFixed(1)+" cm":"-- cm";
+
+  $("wind").textContent=Number(c.wind_speed_10m).toFixed(1)+" m/s";
+  $("direction").textContent=direction(c.wind_direction_10m);
+  $("windForce").textContent=windScale(c.wind_speed_10m);
+
+  $("obsTime").textContent="データ時刻："+c.time.replace("T"," ");
+  status.textContent="取得成功：Open-Meteo";
+
+  const now=new Date(c.time).getTime();
+  const indices=hour.time.map((t,i)=>({t,i}))
+   .filter(o=>new Date(o.t).getTime()>=now)
+   .slice(0,24);
+
+  const times=indices.map(o=>o.t);
+  const temps=indices.map(o=>hour.temperature_2m[o.i]);
+  const rains=indices.map(o=>hour.precipitation[o.i]);
+
+  draw("tempChart",times,temps,"℃");
+  draw("rainChart",times,rains,"mm");
+
+  $("forecastTemp").textContent=Number(c.temperature_2m).toFixed(1)+"℃";
+  $("forecastDesc").textContent=weatherName(c.weather_code);
+  $("highlow").textContent=
+   Math.round(day.temperature_2m_max[0])+"℃ / "+
+   Math.round(day.temperature_2m_min[0])+"℃";
+
+  $("days").innerHTML=day.time.map((date,i)=>{
+   const weekday=new Date(date+"T12:00:00+09:00")
+    .toLocaleDateString("ja-JP",{weekday:"short"});
+   return `<div class="metric">
+    <span class="muted">${date.slice(5)}（${weekday}）</span>
+    <b style="font-size:17px">${weatherName(day.weather_code[i])}</b>
+    <span>${Math.round(day.temperature_2m_max[i])}° / ${Math.round(day.temperature_2m_min[i])}℃</span>
+    <div class="muted">降水確率 ${day.precipitation_probability_max[i]??"--"}%</div>
+   </div>`;
+  }).join("");
+
+  $("forecastStatus").className="status";
+  $("forecastStatus").textContent="予報取得成功：Open-Meteo";
+ }catch(e){
+  status.className="status error";
+  status.textContent="データを取得できません："+e.message;
+  $("forecastStatus").className="status error";
+  $("forecastStatus").textContent="予報データを取得できません";
+ }
 }
-function weatherName(c){if([71,73,75,77,85,86].includes(c))return"雪";if([61,63,65,66,67,80,81,82].includes(c))return"雨";if([45,48].includes(c))return"霧";if(c===0)return"晴れ";if([1,2].includes(c))return"晴れ時々くもり";if(c===3)return"くもり";if([51,53,55].includes(c))return"霧雨";if([95,96,99].includes(c))return"雷雨";return"天気情報"}
-async function loadForecast(){
- const s=$("forecastStatus");try{
-  const u=`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=7&timezone=Asia%2FTokyo`;
-  const r=await fetch(u);if(!r.ok)throw Error("予報データを取得できません");const x=await r.json(),c=x.current,day=x.daily;
-  $("forecastTemp").textContent=Math.round(c.temperature_2m)+"℃";$("forecastDesc").textContent=weatherName(c.weather_code);
-  $("highlow").textContent=Math.round(day.temperature_2m_max[0])+"℃ / "+Math.round(day.temperature_2m_min[0])+"℃";
-  $("days").innerHTML=day.time.map((date,i)=>`<div class="metric"><span class="muted">${new Date(date+"T12:00:00+09:00").toLocaleDateString("ja-JP",{weekday:"short"})}</span><b style="font-size:17px">${weatherName(day.weather_code[i])}</b><span>${Math.round(day.temperature_2m_max[i])}° / ${Math.round(day.temperature_2m_min[i])}℃</span><div class="muted">降水確率 ${day.precipitation_probability_max[i]}%</div></div>`).join("");
-  s.textContent="予報取得成功：Open-Meteo（予報値）";
- }catch(e){s.className="status error";s.textContent="予報データを取得できません："+e.message}
+
+async function refresh(){
+ $("refresh").disabled=true;
+ $("refresh").textContent="更新中…";
+ await loadWeather();
+ $("refresh").disabled=false;
+ $("refresh").textContent="更新";
 }
-async function refresh(){await Promise.all([loadJma(),loadForecast()])}
-$("refresh").addEventListener("click",refresh);refresh();setInterval(refresh,15*60*1000);
-window.addEventListener("resize",()=>{});
+
+$("refresh").addEventListener("click",refresh);
+refresh();
+setInterval(refresh,15*60*1000);
+window.addEventListener("resize",()=>loadWeather());
 </script>
-</body></html>
+</body>
+</html>
