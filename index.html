@@ -86,9 +86,12 @@ async function loadJma(){
   if(!tr.ok)throw Error("最新観測時刻を取得できません");
   const latest=(await tr.text()).trim(),dt=new Date(latest);
   if(!Number.isFinite(dt.getTime()))throw Error("観測時刻の形式を確認できません");
-  const ymd=latest.slice(0,10).replaceAll("-",""),hour=latest.slice(11,13);
+  const ymd=latest.slice(0,10).replaceAll("-","");
+  // アメダスの観測ファイルは3時間単位のファイル名（00,03,06...）で提供される。
+  const hour=String(Math.floor(Number(latest.slice(11,13))/3)*3).padStart(2,"0");
   const url=`https://www.jma.go.jp/bosai/amedas/data/point/${STATION}/${ymd}_${hour}.json`;
-  const r=await fetch(url,{cache:"no-store"});if(!r.ok)throw Error("長滝の観測データを取得できません");
+  const r=await fetch(url,{cache:"no-store"});
+  if(!r.ok)throw Error(`長滝の観測ファイルを取得できません（HTTP ${r.status}）`);
   const data=await r.json(),keys=Object.keys(data).filter(k=>k.length===12).sort(),items=keys.map(t=>({t,d:data[t]}));
   const key=keys[keys.length-1],d=data[key];if(!d)throw Error("最新の観測値がありません");
   $("temp").textContent=val(d.temp,"℃");$("rain1h").textContent=val(d.precipitation1h," mm");
